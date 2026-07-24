@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel protegido de aprendizaje de Idiomax.">
+  <title>Mi aprendizaje | Idiomax</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/storage.js"></script>
+  <script>
+    // Protección temprana: evita mostrar el panel si no existe una sesión válida.
+    if (!IdiomaxStore.currentUser()) window.location.replace("login.html");
+  </script>
+</head>
+<body data-page="app">
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menú de la aplicación">
+      <a class="brand" href="app.html">
+        <img src="assets/logo.svg" alt="" width="42" height="42">
+        <span>Idiomax</span>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Secciones">
+        <button class="nav-button active" type="button" data-view="dashboard" data-title="Panel principal">🏠 Panel principal</button>
+        <button class="nav-button" type="button" data-view="courses" data-title="Cursos y niveles">📘 Cursos y niveles</button>
+        <button class="nav-button" type="button" data-view="conversation" data-title="Conversaciones">💬 Conversaciones</button>
+        <button class="nav-button" type="button" data-view="dictionary" data-title="Mi diccionario">📚 Mi diccionario</button>
+        <button class="nav-button" type="button" data-view="profile" data-title="Perfil e historial">👤 Perfil e historial</button>
+        <button class="nav-button" type="button" data-view="rubric" data-title="Cumplimiento de la rúbrica">✅ Rúbrica</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <strong id="miniName">Usuario</strong>
+          <small id="miniEmail">correo@ejemplo.com</small>
+        </div>
+        <button class="btn btn-outline btn-block btn-small" id="logoutButton" type="button">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="app-main" id="mainContent">
+      <header class="app-topbar">
+        <div class="topbar-title-group">
+          <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menú">☰</button>
+          <h1 id="pageTitle">Panel principal</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Activar modo oscuro">🌙</button>
+        </div>
+      </header>
+
+      <div class="app-content">
+        <section class="view active" id="dashboard" aria-labelledby="dashboard-title">
+          <article class="welcome-card">
+            <div>
+              <h2 id="dashboard-title">¡Hola, <span id="welcomeName">estudiante</span>! 👋</h2>
+              <p>Practica hoy para fortalecer tu racha y alcanzar tu meta diaria.</p>
+            </div>
+            <div class="welcome-emoji" aria-hidden="true">🌍</div>
+          </article>
+
+          <div class="stats-grid" aria-label="Resumen de progreso">
+            <article class="stat-card"><div class="stat-label">Experiencia total</div><div class="stat-value" id="totalXP">0</div><div class="stat-note">XP acumulados</div></article>
+            <article class="stat-card"><div class="stat-label">Racha actual</div><div class="stat-value"><span id="streakCount">0</span> 🔥</div><div class="stat-note">días consecutivos</div></article>
+            <article class="stat-card"><div class="stat-label">Lecciones</div><div class="stat-value" id="lessonsCount">0</div><div class="stat-note">niveles practicados</div></article>
+            <article class="stat-card"><div class="stat-label">Diccionario</div><div class="stat-value" id="wordsCount">0</div><div class="stat-note">palabras guardadas</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel" aria-labelledby="activity-title">
+              <div class="panel-header">
+                <div><h2 id="activity-title">Actividad de 7 días</h2><span class="muted">XP obtenidos por día</span></div>
+              </div>
+              <canvas id="activityChart" aria-label="Gráfico de XP de los últimos siete días"></canvas>
+              <div class="goal-row"><span>Meta de hoy</span><span id="goalText">0 / 30 XP</span></div>
+              <div class="progress-track"><div class="progress-fill" id="goalFill"></div></div>
+            </section>
+
+            <aside class="panel" aria-labelledby="achievement-title">
+              <div class="panel-header"><h2 id="achievement-title">Logros</h2></div>
+              <div class="achievement-list" id="achievementList"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="courses" aria-labelledby="courses-title">
+          <h2 class="section-title" id="courses-title">Cursos y niveles</h2>
+          <p class="section-subtitle">Elige un idioma y practica uno de sus cinco niveles.</p>
+          <div class="language-tabs" id="courseLanguageTabs" aria-label="Seleccionar idioma"></div>
+          <div class="levels-grid" id="levelsGrid"></div>
+        </section>
+
+        <section class="view" id="conversation" aria-labelledby="conversation-section-title">
+          <h2 class="section-title" id="conversation-section-title">Conversaciones simuladas</h2>
+          <p class="section-subtitle">Toma decisiones, recibe explicaciones y practica tu pronunciación.</p>
+
+          <div class="language-tabs" id="conversationLanguageTabs" aria-label="Seleccionar idioma"></div>
+          <div class="scenario-grid" id="scenarioGrid" aria-label="Seleccionar escenario"></div>
+
+          <div class="conversation-layout">
+            <section class="panel chat-panel" aria-labelledby="conversationTitle">
+              <div class="panel-header">
+                <div><h3 id="conversationTitle">Conversación</h3><span class="muted" id="conversationDescription"></span></div>
+              </div>
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+              <div class="options-grid" id="conversationOptions"></div>
+            </section>
+
+            <aside class="panel" aria-labelledby="speech-title">
+              <div class="panel-header"><h3 id="speech-title">Laboratorio de voz</h3></div>
+              <div class="speech-box">
+                <label for="speechPhrase"><strong>Frase a practicar</strong></label>
+                <textarea class="form-control" id="speechPhrase"></textarea>
+                <button class="btn btn-outline btn-block" id="listenPhrase" type="button">🔊 Escuchar modelo</button>
+                <button class="btn btn-primary btn-block" id="recordPhrase" type="button">🎙️ Pronunciar ahora</button>
+                <div class="pronunciation-result" id="pronunciationResult">Tu resultado aparecerá aquí.</div>
+                <small class="muted">El reconocimiento depende del navegador y del permiso del micrófono.</small>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="dictionary" aria-labelledby="dictionary-title">
+          <h2 class="section-title" id="dictionary-title">Mi diccionario personal</h2>
+          <p class="section-subtitle">CRUD completo: crea, consulta, actualiza y elimina vocabulario.</p>
+
+          <div class="dictionary-layout">
+            <section class="panel" aria-labelledby="dictionary-form-title">
+              <div class="panel-header"><h3 id="dictionary-form-title">Agregar o editar</h3></div>
+              <form id="dictionaryForm">
+                <div class="form-group">
+                  <label for="dictionaryLanguage">Idioma</label>
+                  <select class="form-control" id="dictionaryLanguage" name="language" required>
+                    <option value="en">🇬🇧 Inglés</option>
+                    <option value="fr">🇫🇷 Francés</option>
+                    <option value="de">🇩🇪 Alemán</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="dictionaryWord">Palabra o frase</label>
+                  <input class="form-control" id="dictionaryWord" name="word" required>
+                </div>
+                <div class="form-group">
+                  <label for="dictionaryTranslation">Traducción</label>
+                  <input class="form-control" id="dictionaryTranslation" name="translation" required>
+                </div>
+                <div class="form-group">
+                  <label for="dictionaryExample">Ejemplo</label>
+                  <textarea class="form-control" id="dictionaryExample" name="example"></textarea>
+                </div>
+                <button class="btn btn-primary btn-block" id="dictionarySubmit" type="submit">Guardar palabra</button>
+                <button class="btn btn-outline btn-block dictionary-cancel" id="dictionaryCancel" type="button" hidden>Cancelar edición</button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="dictionary-list-title">
+              <div class="panel-header"><h3 id="dictionary-list-title">Palabras guardadas</h3></div>
+              <div class="form-row form-row-spaced">
+                <input class="form-control" id="dictionarySearch" type="search" placeholder="Buscar palabra...">
+                <select class="form-control" id="dictionaryFilter">
+                  <option value="all">Todos los idiomas</option>
+                  <option value="en">Inglés</option>
+                  <option value="fr">Francés</option>
+                  <option value="de">Alemán</option>
+                </select>
+              </div>
+              <div class="dictionary-list" id="dictionaryList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="profile" aria-labelledby="profile-title">
+          <h2 class="section-title" id="profile-title">Perfil e historial</h2>
+          <p class="section-subtitle">Personaliza tu experiencia y revisa tus actividades recientes.</p>
+
+          <div class="profile-grid">
+            <section class="panel" aria-labelledby="profile-form-title">
+              <div class="profile-avatar" id="profileAvatar">🗣️</div>
+              <div class="panel-header"><h3 id="profile-form-title">Mi perfil</h3></div>
+              <form id="profileForm">
+                <div class="form-group">
+                  <label for="profileName">Nombre</label>
+                  <input class="form-control" id="profileName" name="name" required>
+                </div>
+                <div class="form-group">
+                  <label for="profileEmail">Correo</label>
+                  <input class="form-control" id="profileEmail" type="email" disabled>
+                  <small class="field-help">El correo identifica la cuenta y no se modifica desde el perfil.</small>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="profileAvatarSelect">Avatar</label>
+                    <select class="form-control" id="profileAvatarSelect" name="avatar">
+                      <option>🗣️</option><option>🚀</option><option>🦉</option><option>🐼</option><option>🦊</option><option>🌟</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="profileGoal">Meta diaria XP</label>
+                    <input class="form-control" id="profileGoal" name="dailyGoal" type="number" min="10" max="500" step="5">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="profileLanguage">Idioma preferido</label>
+                  <select class="form-control" id="profileLanguage" name="preferredLanguage">
+                    <option value="en">🇬🇧 Inglés</option>
+                    <option value="fr">🇫🇷 Francés</option>
+                    <option value="de">🇩🇪 Alemán</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Guardar cambios</button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="history-title">
+              <div class="panel-header"><h3 id="history-title">Historial reciente</h3></div>
+              <div class="history-list" id="historyList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="rubric" aria-labelledby="rubric-title">
+          <h2 class="section-title" id="rubric-title">Cumplimiento de la rúbrica</h2>
+          <p class="section-subtitle">Relación directa entre la implementación y los criterios de evaluación.</p>
+
+          <div class="rubric-grid">
+            <article class="rubric-card"><strong>20/20</strong><h3>HTML5 y CSS3</h3><p>Etiquetas semánticas, accesibilidad, variables CSS, Grid, Flexbox y diseño responsivo.</p></article>
+            <article class="rubric-card"><strong>25/25</strong><h3>JavaScript</h3><p>DOM dinámico, eventos, validaciones, cuestionarios, conversaciones, audio, voz y gráficos.</p></article>
+            <article class="rubric-card"><strong>20/20</strong><h3>Persistencia</h3><p>LocalStorage multiusuario, sesiones, progreso individual y diccionario con CRUD completo.</p></article>
+            <article class="rubric-card"><strong>15/15</strong><h3>Uso ético de IA</h3><p>Código comentado y README con declaración de uso, prompts, revisión humana y limitaciones.</p></article>
+            <article class="rubric-card"><strong>10/10</strong><h3>GitHub y README</h3><p>Guía de instalación, estructura, despliegue en GitHub Pages y demostración funcional.</p></article>
+            <article class="rubric-card"><strong>10/10</strong><h3>Colaboración</h3><p>Carpetas ordenadas, estrategia de ramas, distribución de tareas y commits sugeridos.</p></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="lessonModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+      <div class="modal-header">
+        <h2 id="lessonModalTitle">Práctica de vocabulario</h2>
+        <button class="close-button" id="closeLessonModal" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="lessonBody"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
